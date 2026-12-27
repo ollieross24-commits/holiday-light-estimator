@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Holiday Light Estimator</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;color:#14232b}
+input,select{font:inherit;padding:6px;border:1px solid #bcc;border-radius:6px;box-sizing:border-box}
+label{display:block;margin:8px 0}label input{width:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:4px;text-align:left;border-bottom:1px solid #ddd}
+td input{width:100%}td.r{text-align:right;white-space:nowrap}
+button{font:inherit;padding:8px 14px;border:0;border-radius:6px;background:#0b6e8a;color:#fff;margin:8px 4px 0 0}
+#total{font-size:1.3em;font-weight:700;text-align:right;white-space:pre-line}
+@media print{button,.noprint{display:none}input{border:0}}
+</style>
+<h1>Holiday Light Estimator</h1>
+<p>Measure each run in feet.</p>
+<label>Ground floor roofline (ft) <input id="g" type="number" min="0" value="0"></label>
+<label>Second storey roofline (ft) <input id="s" type="number" min="0" value="0"></label>
+<label>Peaks / steep sections (ft) <input id="pk" type="number" min="0" value="0"></label>
+<label>Wrapped bushes (count) <input id="b" type="number" min="0" value="0"></label>
+<label>Wreaths (count) <input id="w" type="number" min="0" value="0"></label>
+<h2>Your rates</h2>
+<label>Ground $/ft <input id="rg" type="number" value="5"></label>
+<label>Second storey $/ft <input id="rs" type="number" value="7"></label>
+<label>Peak $/ft <input id="rp" type="number" value="8"></label>
+<label>Per bush $ <input id="rb" type="number" value="40"></label>
+<label>Per wreath $ <input id="rw" type="number" value="50"></label>
+<label>Takedown, % of install <input id="td" type="number" value="25"></label>
+<label>Minimum job $ <input id="min" type="number" value="300"></label>
+<label>Tax % <input id="tax" type="number" value="15"></label>
+<div id="total"></div><button onclick="print()">Print / PDF</button>
+<script>
+const $=id=>document.getElementById(id), num=v=>Math.max(0,parseFloat(v)||0), money=n=>'$'+n.toFixed(2);
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+const rates=['rg','rs','rp','rb','rw','td','min','tax'];
+rates.forEach(id=>$(id).value=load('l-'+id,$(id).value));
+function calc(){const v=id=>num($(id).value);rates.forEach(id=>save('l-'+id,$(id).value));
+const raw=v('g')*v('rg')+v('s')*v('rs')+v('pk')*v('rp')+v('b')*v('rb')+v('w')*v('rw');
+const install=raw?Math.max(raw,v('min')):0, down=install*v('td')/100, tax=(install+down)*v('tax')/100;
+$('total').textContent=`Install ${money(install)}\nTakedown ${money(down)}\nTax ${money(tax)}\nTotal ${money(install+down+tax)}\nLights needed: ${Math.ceil((v('g')+v('s')+v('pk'))*1.1)} ft (10% spare)`}
+document.querySelectorAll('input').forEach(e=>e.oninput=calc);calc();
+</script>
